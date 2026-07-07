@@ -1,0 +1,23 @@
+{
+  "name": "backen-1",
+  "version": "1.0.0",
+  "description": "bulding an complete backend",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/itsiddcode/backend.git"
+  },
+  "author": "siddharth Agrawal",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/itsiddcode/backend/issues"
+  },
+  "homepage": "https://github.com/itsiddcode/backend#readme",
+  "devDependencies": {
+    "prettier": "3.9.4"
+  }
+}
