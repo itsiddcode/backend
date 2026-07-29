@@ -1,7 +1,8 @@
 import mongoose, {Schema} from "mongoose";
-import bcyrpt from "bcrypt";
+import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import crypto, {createPrivateKey} from "crypto";
+import crypto from "crypto";
+
 const userSchema = new Schema(
   {
     avatar: {
@@ -71,25 +72,76 @@ const userSchema = new Schema(
     timestamps: true,
   },
 );
+
+// =========================
+// Hash Password Before Save
+// =========================
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) {
+    return;
+  }
+  this.password = await bcrypt.hash(this.password, 10);
+});
+
+// =========================
+// Compare Password
+// =========================
+userSchema.methods.isPasswordCorrect = async function (password) {
+  return await bcrypt.compare(password, this.password);
+};
+
+// =========================
+// Generate Access Token
+// =========================
+userSchema.methods.generateAccessToken = function () {
+  return jwt.sign(
+    {
+      _id: this._id,
+      email: this.email,
+      username: this.username,
+    },
+    process.env.ACCESS_TOKEN_SECRETE,
+    {
+      expiresIn: process.env.ACCESS_TOKEN_EXPIRY,
+    },
+  );
+};
+
+// =========================
+// Generate Refresh Token
+// =========================
 userSchema.methods.generateRefreshToken = function () {
   return jwt.sign(
     {
       _id: this._id,
       email: this.email,
       username: this.username,
-    }.process.env.REFRESH_TOKEN_SECRETE,
-    {expressIn: process.env.REFRESH_TOKEN_EXPIRY},
+    },
+    process.env.REFRESH_TOKEN_SECRETE,
+    {
+      expiresIn: process.env.REFRESH_TOKEN_EXPIRY,
+    },
   );
 };
 
+// =========================
+// Generate Temporary Token
+// =========================
 userSchema.methods.generateTemporaryToken = function () {
   const unHashedToken = crypto.randomBytes(20).toString("hex");
+
   const hashedToken = crypto
     .createHash("sha256")
     .update(unHashedToken)
     .digest("hex");
 
-  const tokenExpiry = Date.now() + 20 * 60 * 1000; //20min
-  return {unHashedToken, hashedToken, tokenExpiry};
+  const tokenExpiry = Date.now() + 20 * 60 * 1000;
+
+  return {
+    unHashedToken,
+    hashedToken,
+    tokenExpiry,
+  };
 };
+
 export const User = mongoose.model("User", userSchema);
