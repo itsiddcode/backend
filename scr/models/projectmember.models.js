@@ -1,5 +1,5 @@
 import mongoose, {Schema} from "mongoose";
-import {AvaiableUserRoleEnum, UserRoleEnum} from "../utils/constants";
+import {AvaiableUserRoleEnum, UserRoleEnum} from "../utils/constants.js";
 
 const ProjectMemberSchema = new Schema(
   {
